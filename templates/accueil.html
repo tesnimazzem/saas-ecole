@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3 class="mb-1">Bienvenue, {{ user.get_full_name|default:user.username }}</h3>
+<p class="text-muted">Profil : {{ user.get_role_display }}{% if user.ecole %} — {{ user.ecole.nom }} ({{ user.ecole.ville }}){% endif %}</p>
+
+{% if non_lus %}
+<div class="alert alert-info">Vous avez <strong>{{ non_lus }}</strong> message(s) non lu(s).
+  <a href="{% url 'boite_messages' %}">Ouvrir la messagerie</a></div>
+{% endif %}
+
+<div class="list-group" style="max-width:520px">
+  {% if user.role == 'admin' or user.role == 'directeur' %}
+    <a class="list-group-item list-group-item-action" href="{% url 'liste_classes' %}">📚 Gestion des classes</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'dashboard_general' %}">📊 Dashboard général</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'dashboard_financier' %}">💰 Dashboard financier</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'dashboard_pedagogique' %}">🎓 Dashboard pédagogique</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'dashboard_absences' %}">🕒 Dashboard absences et retards</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'dashboard_risques' %}">🚨 Détection des risques (Early Warning)</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'liste_paiements' %}">🧾 Paiements</a>
+  {% elif user.role == 'comptable' %}
+    <a class="list-group-item list-group-item-action" href="{% url 'liste_paiements' %}">🧾 Paiements</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'ajouter_paiement' %}">➕ Enregistrer un paiement</a>
+    <a class="list-group-item list-group-item-action" href="{% url 'dashboard_financier' %}">💰 Dashboard financier</a>
+  {% elif user.role == 'enseignant' %}
+    <a class="list-group-item list-group-item-action" href="{% url 'mes_classes' %}">📚 Mes classes et saisie des notes</a>
+  {% elif user.role == 'parent' %}
+    <a class="list-group-item list-group-item-action" href="{% url 'mes_enfants' %}">👨‍👩‍👧 Suivi de mes enfants</a>
+  {% elif user.role == 'eleve' %}
+    <a class="list-group-item list-group-item-action" href="{% url 'mon_espace' %}">🎒 Mes notes et mes absences</a>
+  {% elif user.role == 'superadmin' %}
+    <a class="list-group-item list-group-item-action" href="{% url 'admin:index' %}">⚙️ Administration de la plateforme (toutes les écoles)</a>
+  {% endif %}
+  <a class="list-group-item list-group-item-action" href="{% url 'boite_messages' %}">✉️ Messagerie</a>
+</div>
+{% endblock %}

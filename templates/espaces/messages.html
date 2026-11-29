@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3 class="mb-3">Messagerie</h3>
+<h5>Boîte de réception</h5>
+<div class="list-group mb-4">
+  {% for m in recus %}
+    <a class="list-group-item list-group-item-action {% if not m.lu %}fw-bold bg-white border-primary{% endif %}" href="{% url 'lire_message' m.pk %}">
+      <div class="d-flex justify-content-between"><span>{% if not m.lu %}● {% endif %}{{ m.objet }}</span>
+        <small class="text-muted">{{ m.date_envoi|date:'d/m/Y H:i' }}</small></div>
+      <small class="text-muted">De : {{ m.expediteur.get_full_name|default:m.expediteur.username }}</small>
+    </a>
+  {% empty %}<div class="list-group-item text-muted">Aucun message reçu.</div>{% endfor %}
+</div>
+<h5>Messages envoyés</h5>
+<div class="list-group">
+  {% for m in envoyes %}
+    <a class="list-group-item list-group-item-action" href="{% url 'lire_message' m.pk %}">
+      <div class="d-flex justify-content-between"><span>{{ m.objet }}</span>
+        <small class="text-muted">{{ m.date_envoi|date:'d/m/Y H:i' }}</small></div>
+      <small class="text-muted">À : {{ m.destinataire.get_full_name|default:m.destinataire.username }}</small>
+    </a>
+  {% empty %}<div class="list-group-item text-muted">Aucun message envoyé.</div>{% endfor %}
+</div>
+{% endblock %}

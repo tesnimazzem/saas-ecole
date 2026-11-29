@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3 class="mb-3">Mes classes et matières</h3>
+<div class="table-responsive">
+<table class="table table-sm align-middle bg-white">
+  <thead><tr><th>Classe</th><th>Matière</th><th>Heures/sem.</th><th>Élèves</th><th>Moyenne</th><th>Saisie des notes</th></tr></thead>
+  <tbody>
+  {% for l in lignes %}
+    <tr>
+      <td>{{ l.aff.classe }}</td><td>{{ l.aff.matiere }}</td><td>{{ l.aff.heures_par_semaine }}</td>
+      <td>{{ l.effectif }}</td><td>{{ l.moyenne|default_if_none:'—' }}</td>
+      <td>{% for ev in l.evals %}
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'saisir_notes' ev.pk %}">T{{ ev.trimestre }}</a>
+      {% endfor %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="text-muted">Aucune affectation.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

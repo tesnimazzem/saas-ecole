@@ -1,0 +1,66 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% block dash_titre %}Détection des risques — Early Warning System{% endblock %}
+{% block dash_contenu %}
+<div class="row g-3 mb-4">
+  {% include 'dashboards/_kpi.html' with titre="Risque d'échec" valeur=nb_echec detail='moyenne < 10' couleur='danger' %}
+  {% include 'dashboards/_kpi.html' with titre="Risque d'abandon" valeur=nb_abandon detail='absences + échec ou impayé' couleur='warning' %}
+  {% include 'dashboards/_kpi.html' with titre='Absences + baisse' valeur=nb_double detail='cumul des deux signaux' couleur='secondary' %}
+  {% include 'dashboards/_kpi.html' with titre="Risque d'impayé" valeur=nb_impaye detail='moins de 50 % payé' couleur='info' %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    <h6>Répartition des risques détectés</h6><canvas id="gRisques"></canvas></div></div></div>
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <h6>Comment est calculé le score de risque ?</h6>
+    <ul class="small mb-0">
+      <li>Moyenne &lt; 10 : +2 points (moyenne &lt; 8 : +3)</li>
+      <li>Baisse de moyenne T1→T2 d'au moins 1,5 point : +1</li>
+      <li>5 absences ou plus : +2</li>
+      <li>Moins de 50 % des frais payés : +1</li>
+      <li>Absences répétées combinées à un échec ou un impayé (risque d'abandon) : +1</li>
+    </ul>
+    <p class="small text-muted mt-2 mb-0">Score ≥ 5 : risque <strong>élevé</strong> · Score 3-4 : risque <strong>moyen</strong>.
+      {{ nb_a_risque }} élève(s) à risque dont {{ nb_eleve }} à risque élevé.</p>
+  </div></div></div>
+</div>
+
+<div class="card"><div class="card-body">
+  <h6>Alertes : élèves nécessitant une intervention précoce (30 premiers)</h6>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Élève</th><th>Classe</th><th>Moyenne</th><th>Baisse</th><th>Absences</th><th>% payé</th><th>Signaux</th><th>Score</th><th>Action recommandée</th><th></th></tr></thead>
+    <tbody>
+    {% for l in lignes %}
+      <tr>
+        <td>{{ l.eleve }}</td><td>{{ l.classe }}</td><td>{{ l.moyenne|default_if_none:'—' }}</td>
+        <td>{% if l.baisse > 0 %}-{{ l.baisse }}{% else %}—{% endif %}</td>
+        <td>{{ l.absences }}</td><td>{{ l.taux_paye }} %</td>
+        <td>
+          {% if l.echec %}<span class="badge text-bg-danger">Échec</span>{% endif %}
+          {% if l.abandon %}<span class="badge text-bg-warning">Abandon</span>{% endif %}
+          {% if l.double %}<span class="badge text-bg-dark">Abs.+baisse</span>{% endif %}
+          {% if l.impaye %}<span class="badge text-bg-info">Impayé</span>{% endif %}
+        </td>
+        <td><span class="badge text-bg-{{ l.couleur }}">{{ l.score }} · {{ l.niveau }}</span></td>
+        <td class="small">{{ l.action }}</td>
+        <td>
+          {% if l.a_parent %}
+          <form method="post" action="{% url 'envoyer_alerte' l.eleve.id %}" class="mb-0">{% csrf_token %}
+            <button class="btn btn-sm btn-outline-primary">Alerter le parent</button></form>
+          {% else %}<span class="text-muted small">pas de compte parent</span>{% endif %}
+        </td>
+      </tr>
+    {% empty %}<tr><td colspan="10" class="text-muted">Aucun élève à risque.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}
+
+{% block dash_scripts %}
+<script>
+new Chart(document.getElementById('gRisques'), {type:'bar', data:{labels:D.labels, datasets:[
+  {label:'Nombre d\'élèves', data:D.valeurs, backgroundColor:[ROUGE, ORANGE, '#6c757d', '#0dcaf0']}]},
+  options:{plugins:{legend:{display:false}}}});
+</script>
+{% endblock %}

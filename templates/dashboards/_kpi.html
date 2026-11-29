@@ -1,0 +1,9 @@
+<div class="col-6 col-md-3">
+  <div class="card border-{{ couleur|default:'primary' }} h-100">
+    <div class="card-body">
+      <div class="text-muted small">{{ titre }}</div>
+      <div class="fs-3 fw-bold">{{ valeur }}</div>
+      {% if detail %}<div class="small text-muted">{{ detail }}</div>{% endif %}
+    </div>
+  </div>
+</div>

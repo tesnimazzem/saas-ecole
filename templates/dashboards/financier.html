@@ -1,0 +1,49 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% block dash_titre %}Gestion des paiements{% endblock %}
+{% block dash_contenu %}
+<div class="row g-3 mb-4">
+  {% include 'dashboards/_kpi.html' with titre='Frais attendus (DT)' valeur=attendu|floatformat:0 couleur='primary' %}
+  {% include 'dashboards/_kpi.html' with titre='Encaissé (DT)' valeur=encaisse|floatformat:0 couleur='success' %}
+  {% include 'dashboards/_kpi.html' with titre='Reste à payer (DT)' valeur=reste|floatformat:0 couleur='danger' %}
+  <div class="col-6 col-md-3"><div class="card border-info h-100"><div class="card-body">
+    <div class="text-muted small">Taux de recouvrement</div>
+    <div class="fs-3 fw-bold">{{ taux }} %</div>
+    <div class="progress mt-2"><div class="progress-bar bg-info" style="width: {{ taux|stringformat:'d' }}%"></div></div>
+  </div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <h6>Recettes mensuelles et prévision (régression linéaire)</h6>
+    <canvas id="gMois"></canvas>
+    <p class="small text-muted mt-2 mb-0">Prévision cumulée des 3 prochains mois : <strong>{{ prevision_total }} DT</strong> (projection indicative).</p>
+  </div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    <h6>Taux de recouvrement par classe (%)</h6><canvas id="gClasses"></canvas></div></div></div>
+</div>
+
+<div class="card"><div class="card-body">
+  <h6>Parents en retard de paiement ({{ nb_retards }} élèves ayant payé moins de 50 %) — 20 plus gros restes</h6>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Élève</th><th>Classe</th><th>Parent(s)</th><th>Frais</th><th>Payé</th><th>Reste</th><th>%</th></tr></thead>
+    <tbody>
+    {% for r in retards %}
+      <tr><td>{{ r.eleve }}</td><td>{{ r.classe }}</td><td>{{ r.parents }}</td>
+          <td>{{ r.frais|floatformat:0 }}</td><td>{{ r.paye|floatformat:0 }}</td>
+          <td class="text-danger fw-bold">{{ r.reste|floatformat:0 }}</td><td>{{ r.taux }} %</td></tr>
+    {% empty %}<tr><td colspan="7" class="text-muted">Aucun retard.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}
+
+{% block dash_scripts %}
+<script>
+new Chart(document.getElementById('gMois'), {type:'line', data:{labels:D.mois_labels, datasets:[
+  {label:'Recettes réelles (DT)', data:D.reel, borderColor:VERT, backgroundColor:VERT, tension:.3},
+  {label:'Prévision (DT)', data:D.prevu, borderColor:ORANGE, borderDash:[6,6], backgroundColor:ORANGE, tension:.3}]}});
+new Chart(document.getElementById('gClasses'), {type:'bar', data:{labels:D.cl_labels, datasets:[
+  {label:'Recouvrement (%)', data:D.cl_taux, backgroundColor:BLEU}]}, options:{scales:{y:{min:0,max:100}}}});
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<div class="d-flex justify-content-between mb-3">
+  <h3>Classes</h3>
+  {% if user.role == 'admin' %}
+    <a class="btn btn-primary" href="{% url 'ajouter_classe' %}">+ Ajouter</a>
+  {% endif %}
+</div>
+<table class="table table-striped bg-white">
+  <thead><tr><th>Classe</th><th>Année</th><th>Effectif</th><th>Capacité</th><th></th></tr></thead>
+  <tbody>
+  {% for c in classes %}
+    <tr>
+      <td>{{ c }}</td><td>{{ c.annee.libelle }}</td>
+      <td>{{ c.effectif }}</td><td>{{ c.capacite }}</td>
+      <td class="text-end">
+        {% if user.role == 'admin' %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'modifier_classe' c.pk %}">Modifier</a>
+          <form method="post" action="{% url 'supprimer_classe' c.pk %}" class="d-inline"
+                onsubmit="return confirm('Supprimer cette classe ?')">
+            {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Supprimer</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-center text-muted">Aucune classe.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<a href="{% url 'accueil' %}">&larr; Accueil</a>
+{% endblock %}

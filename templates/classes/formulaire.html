@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3>{% if classe %}Modifier{% else %}Ajouter{% endif %} une classe</h3>
+<form method="post" class="card card-body shadow-sm" style="max-width:500px">
+  {% csrf_token %}
+  <div class="mb-3"><label class="form-label">Année scolaire</label>
+    <select name="annee" class="form-select" required>
+      {% for a in annees %}
+        <option value="{{ a.pk }}" {% if classe and classe.annee_id == a.pk %}selected{% endif %}>{{ a.libelle }}</option>
+      {% endfor %}
+    </select></div>
+  <div class="mb-3"><label class="form-label">Niveau (CP, CE1...)</label>
+    <input name="niveau" class="form-control" value="{{ classe.niveau|default:'' }}" required></div>
+  <div class="mb-3"><label class="form-label">Section</label>
+    <input name="section" class="form-control" value="{{ classe.section|default:'' }}"></div>
+  <div class="mb-3"><label class="form-label">Capacité</label>
+    <input name="capacite" type="number" class="form-control" value="{{ classe.capacite|default:30 }}"></div>
+  <div class="mb-3"><label class="form-label">Frais annuels</label>
+    <input name="frais" type="number" step="0.01" class="form-control" value="{{ classe.frais_annuels|default:0 }}"></div>
+  <button class="btn btn-primary">Enregistrer</button>
+  <a class="btn btn-link" href="{% url 'liste_classes' %}">Annuler</a>
+</form>
+{% endblock %}

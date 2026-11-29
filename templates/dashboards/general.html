@@ -1,0 +1,52 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% block dash_titre %}Vue globale de l'établissement{% endblock %}
+{% block dash_contenu %}
+<div class="row g-3 mb-4">
+  {% include 'dashboards/_kpi.html' with titre='Élèves actifs' valeur=nb_eleves couleur='primary' %}
+  {% include 'dashboards/_kpi.html' with titre='Enseignants' valeur=nb_enseignants couleur='success' %}
+  {% include 'dashboards/_kpi.html' with titre='Classes' valeur=nb_classes couleur='info' %}
+  <div class="col-6 col-md-3"><div class="card border-warning h-100"><div class="card-body">
+    <div class="text-muted small">Taux d'occupation</div>
+    <div class="fs-3 fw-bold">{{ taux_occupation }} %</div>
+    <div class="small text-muted">Capacité de l'école : {{ ecole.capacite_max }} places</div>
+  </div></div></div>
+</div>
+
+{% if alertes %}
+<div class="alert alert-warning">
+  <strong>Alertes sur les effectifs</strong>
+  <ul class="mb-0">{% for a in alertes %}<li>{{ a }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7"><div class="card"><div class="card-body">
+    <h6>Effectif par classe vs capacité</h6><canvas id="gEffectifs"></canvas></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-body">
+    <h6>Évolution des inscriptions par année scolaire</h6><canvas id="gEvol"></canvas></div></div></div>
+</div>
+
+<div class="card"><div class="card-body">
+  <h6>Détail par classe</h6>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Classe</th><th>Effectif</th><th>Capacité</th><th>Occupation</th><th>État</th></tr></thead>
+    <tbody>
+    {% for l in lignes %}
+      <tr><td>{{ l.classe }}</td><td>{{ l.effectif }}</td><td>{{ l.capacite }}</td><td>{{ l.taux }} %</td>
+          <td><span class="badge text-bg-{{ l.couleur }}">{{ l.etat }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}
+
+{% block dash_scripts %}
+<script>
+new Chart(document.getElementById('gEffectifs'), {type:'bar', data:{labels:D.classes, datasets:[
+  {label:'Effectif', data:D.effectifs, backgroundColor:BLEU},
+  {label:'Capacité', data:D.capacites, backgroundColor:GRIS}]}});
+new Chart(document.getElementById('gEvol'), {type:'line', data:{labels:D.evol_labels, datasets:[
+  {label:'Inscriptions', data:D.evol_values, borderColor:VERT, backgroundColor:VERT, tension:.3}]}});
+</script>
+{% endblock %}

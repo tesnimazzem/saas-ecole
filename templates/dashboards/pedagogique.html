@@ -1,0 +1,45 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% block dash_titre %}Performance des élèves{% endblock %}
+{% block dash_contenu %}
+<div class="row g-3 mb-4">
+  {% include 'dashboards/_kpi.html' with titre='Moyenne générale (/20)' valeur=moyenne_generale couleur='primary' %}
+  {% include 'dashboards/_kpi.html' with titre='Taux de réussite (%)' valeur=taux_reussite couleur='success' %}
+  {% include 'dashboards/_kpi.html' with titre="Taux d'échec (%)" valeur=taux_echec couleur='danger' %}
+  {% include 'dashboards/_kpi.html' with titre='Élèves en difficulté' valeur=nb_difficulte detail='dont à accompagner en priorité' couleur='warning' %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h6>Moyenne par classe</h6><canvas id="gClasses"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h6>Classement des matières</h6><canvas id="gMatieres"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h6>Évolution entre trimestres</h6><canvas id="gTri"></canvas></div></div></div>
+</div>
+
+<div class="card"><div class="card-body">
+  <h6>Élèves en difficulté (moyenne &lt; {{ seuil }}) — {{ nb_accompagnement }} nécessitent un accompagnement pédagogique</h6>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Élève</th><th>Classe</th><th>Moyenne</th><th>Évolution T1→T2</th><th>Accompagnement</th></tr></thead>
+    <tbody>
+    {% for d in difficultes %}
+      <tr><td>{{ d.eleve }}</td><td>{{ d.classe }}</td><td class="fw-bold">{{ d.moyenne }}</td>
+          <td>{% if d.evolution is None %}—{% elif d.evolution < 0 %}<span class="text-danger">{{ d.evolution }}</span>{% else %}<span class="text-success">+{{ d.evolution }}</span>{% endif %}</td>
+          <td>{% if d.accompagnement %}<span class="badge text-bg-danger">Prioritaire</span>{% else %}<span class="badge text-bg-secondary">À surveiller</span>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted">Aucun élève en difficulté.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}
+
+{% block dash_scripts %}
+<script>
+new Chart(document.getElementById('gClasses'), {type:'bar', data:{labels:D.cl_labels, datasets:[
+  {label:'Moyenne /20', data:D.cl_moy, backgroundColor:BLEU}]}, options:{scales:{y:{min:0,max:20}}}});
+new Chart(document.getElementById('gMatieres'), {type:'bar', data:{labels:D.mat_labels, datasets:[
+  {label:'Moyenne /20', data:D.mat_moy, backgroundColor:VERT}]}, options:{indexAxis:'y', scales:{x:{min:0,max:20}}}});
+new Chart(document.getElementById('gTri'), {type:'bar', data:{labels:D.tri_labels, datasets:[
+  {label:'Moyenne /20', data:D.tri_moy, backgroundColor:[BLEU, ORANGE]}]}, options:{scales:{y:{min:0,max:20}}}});
+</script>
+{% endblock %}

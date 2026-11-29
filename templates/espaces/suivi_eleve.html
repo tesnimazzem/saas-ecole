@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3 class="mb-3">{{ titre }}</h3>
+{% for f in fiches %}
+<div class="card mb-4">
+  <div class="card-header bg-white">
+    <strong class="fs-5">{{ f.eleve }}</strong>
+    <span class="text-muted ms-2">{{ f.eleve.classe|default:'Sans classe' }}{% if f.annee %} — {{ f.annee.libelle }}{% endif %}</span>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-5">
+        <h6>Notes par matière (sur 20)</h6>
+        <table class="table table-sm">
+          {% for nom, m in f.matieres %}
+            <tr><td>{{ nom }}</td><td class="text-end fw-bold {% if m < 10 %}text-danger{% endif %}">{{ m }}</td></tr>
+          {% empty %}<tr><td class="text-muted">Aucune note.</td></tr>{% endfor %}
+          {% if f.moyenne is not None %}
+            <tr class="table-light"><td><strong>Moyenne générale</strong></td><td class="text-end fw-bold">{{ f.moyenne }}</td></tr>
+          {% endif %}
+        </table>
+      </div>
+      <div class="col-md-3">
+        <h6>Assiduité</h6>
+        <ul class="list-unstyled mb-0">
+          <li>Absences : <strong>{{ f.absences }}</strong></li>
+          <li>dont non justifiées : <strong>{{ f.non_justifiees }}</strong></li>
+          <li>Retards : <strong>{{ f.retards }}</strong></li>
+        </ul>
+      </div>
+      {% if montrer_paiements %}
+      <div class="col-md-4">
+        <h6>Paiements (DT)</h6>
+        <ul class="list-unstyled mb-2">
+          <li>Frais annuels : <strong>{{ f.frais|floatformat:0 }}</strong></li>
+          <li>Payé : <strong>{{ f.paye|floatformat:0 }}</strong></li>
+          <li>Reste à payer : <strong class="{% if f.reste > 0 %}text-danger{% endif %}">{{ f.reste|floatformat:0 }}</strong></li>
+        </ul>
+        <div class="progress"><div class="progress-bar bg-success" style="width: {{ f.taux_paye|stringformat:'d' }}%">{{ f.taux_paye }} %</div></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% empty %}
+<div class="alert alert-info">Aucun élève associé à ce compte.</div>
+{% endfor %}
+{% endblock %}

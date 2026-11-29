@@ -1,0 +1,48 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% block dash_titre %}Absences et retards{% endblock %}
+{% block dash_contenu %}
+<div class="row g-3 mb-4">
+  {% include 'dashboards/_kpi.html' with titre='Absences' valeur=nb_abs couleur='danger' %}
+  {% include 'dashboards/_kpi.html' with titre='Retards' valeur=nb_retards couleur='warning' %}
+  {% include 'dashboards/_kpi.html' with titre='Absences justifiées' valeur=nb_justifiees couleur='success' %}
+  {% include 'dashboards/_kpi.html' with titre='Non justifiées' valeur=nb_non_justifiees couleur='secondary' %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h6>Taux d'absentéisme par classe (%)</h6><canvas id="gClasses"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h6>Évolution mensuelle</h6><canvas id="gMois"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body">
+    <h6>Absences vs moyenne (1 point = 1 élève)</h6><canvas id="gNuage"></canvas>
+    <p class="small mt-2 mb-0"><strong>Corrélation :</strong> {{ correlation|default_if_none:'n/d' }}<br>{{ interpretation }}</p>
+  </div></div></div>
+</div>
+
+<div class="card"><div class="card-body">
+  <h6>Élèves avec absences répétitives ({{ seuil }} absences ou plus)</h6>
+  <div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Élève</th><th>Classe</th><th>Absences</th><th>Non justifiées</th><th>Taux d'absentéisme</th></tr></thead>
+    <tbody>
+    {% for r in repetitifs %}
+      <tr><td>{{ r.eleve }}</td><td>{{ r.classe }}</td><td class="fw-bold">{{ r.total }}</td>
+          <td>{{ r.non_justifiees }}</td><td>{{ r.taux }} %</td></tr>
+    {% empty %}<tr><td colspan="5" class="text-muted">Aucun élève concerné.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div></div>
+{% endblock %}
+
+{% block dash_scripts %}
+<script>
+new Chart(document.getElementById('gClasses'), {type:'bar', data:{labels:D.cl_labels, datasets:[
+  {label:"Taux d'absentéisme (%)", data:D.cl_taux, backgroundColor:ROUGE}]}});
+new Chart(document.getElementById('gMois'), {type:'line', data:{labels:D.mois_labels, datasets:[
+  {label:'Absences', data:D.mois_abs, borderColor:ROUGE, backgroundColor:ROUGE, tension:.3},
+  {label:'Retards', data:D.mois_ret, borderColor:ORANGE, backgroundColor:ORANGE, tension:.3}]}});
+new Chart(document.getElementById('gNuage'), {type:'scatter', data:{datasets:[
+  {label:'Élèves', data:D.points, backgroundColor:BLEU}]},
+  options:{scales:{x:{title:{display:true,text:'Nombre d\'absences'}}, y:{title:{display:true,text:'Moyenne /20'}, min:0, max:20}}}});
+</script>
+{% endblock %}

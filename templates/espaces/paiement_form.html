@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3 class="mb-3">Enregistrer un paiement</h3>
+<form method="post" style="max-width:520px">
+  {% csrf_token %}
+  <div class="mb-3"><label class="form-label">Élève</label>
+    <select name="eleve" class="form-select" required>
+      <option value="">— choisir —</option>
+      {% for e in eleves %}<option value="{{ e.id }}">{{ e.nom }} {{ e.prenom }} ({{ e.classe }})</option>{% endfor %}
+    </select></div>
+  <div class="mb-3"><label class="form-label">Montant (DT)</label>
+    <input name="montant" class="form-control" inputmode="decimal" required></div>
+  <div class="mb-3"><label class="form-label">Date</label>
+    <input type="date" name="date" class="form-control" value="{{ today|date:'Y-m-d' }}"></div>
+  <div class="mb-3"><label class="form-label">Mode de paiement</label>
+    <select name="mode" class="form-select">
+      {% for code, nom in modes %}<option value="{{ code }}">{{ nom }}</option>{% endfor %}
+    </select></div>
+  <p class="small text-muted">Un message récapitulatif (montant, date, solde restant) sera envoyé automatiquement au(x) parent(s) de l'élève.</p>
+  <button class="btn btn-primary">Enregistrer</button>
+  <a class="btn btn-link" href="{% url 'liste_paiements' %}">Annuler</a>
+</form>
+{% endblock %}

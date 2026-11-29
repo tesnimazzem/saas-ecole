@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3 class="mb-1">Saisie des notes</h3>
+<p class="text-muted">{{ ev.titre }} — {{ ev.matiere }} — {{ ev.classe }} — trimestre {{ ev.trimestre }} (barème : /{{ ev.bareme }})</p>
+<form method="post">
+  {% csrf_token %}
+  <div class="table-responsive">
+  <table class="table table-sm align-middle bg-white" style="max-width:560px">
+    <thead><tr><th>Élève</th><th style="width:140px">Note</th></tr></thead>
+    <tbody>
+    {% for l in lignes %}
+      <tr><td>{{ l.eleve }}</td>
+          <td><input class="form-control form-control-sm" type="text" inputmode="decimal" name="note_{{ l.eleve.id }}" value="{{ l.valeur }}"></td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <button class="btn btn-primary">Enregistrer les notes</button>
+  <a class="btn btn-link" href="{% if user.role == 'enseignant' %}{% url 'mes_classes' %}{% else %}{% url 'accueil' %}{% endif %}">Retour</a>
+</form>
+{% endblock %}
