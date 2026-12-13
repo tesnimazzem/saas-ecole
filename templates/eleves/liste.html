@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Élèves</h3>
+  {% if peut_modifier %}<a class="btn btn-primary" href="{% url 'ajouter_eleve' %}">➕ Ajouter un élève</a>{% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Rechercher un nom ou un prénom"></div>
+  <div class="col-md-3">
+    <select name="classe" class="form-select">
+      <option value="">Toutes les classes</option>
+      {% for c in classes %}<option value="{{ c.id }}" {% if classe_id == c.id|stringformat:'s' %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-3">
+    <select name="statut" class="form-select">
+      <option value="">Tous les statuts</option>
+      {% for code, nom in statuts %}<option value="{{ code }}" {% if statut == code %}selected{% endif %}>{{ nom }}</option>{% endfor %}
+    </select></div>
+  <div class="col-md-2"><button class="btn btn-outline-primary w-100">Filtrer</button></div>
+</form>
+
+<p class="text-muted">{{ page.paginator.count }} élève(s)</p>
+<div class="table-responsive">
+<table class="table table-sm align-middle bg-white">
+  <thead><tr><th>Nom</th><th>Prénom</th><th>Classe</th><th>Origine</th><th>Statut</th>{% if peut_modifier %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for e in page %}
+    <tr>
+      <td>{{ e.nom }}</td><td>{{ e.prenom }}</td><td>{{ e.classe|default:'—' }}</td><td>{{ e.origine|default:'—' }}</td>
+      <td><span class="badge text-bg-{% if e.statut == 'actif' %}success{% elif e.statut == 'parti' %}secondary{% else %}danger{% endif %}">{{ e.get_statut_display }}</span></td>
+      {% if peut_modifier %}<td class="text-end">
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'modifier_eleve' e.pk %}">Modifier</a>
+        <form method="post" action="{% url 'supprimer_eleve' e.pk %}" class="d-inline" onsubmit="return confirm('Supprimer cet élève ?');">
+          {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Supprimer</button></form>
+      </td>{% endif %}
+    </tr>
+  {% empty %}<tr><td colspan="6" class="text-muted">Aucun élève trouvé.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="d-flex gap-2 align-items-center">
+  {% if page.has_previous %}<a class="btn btn-sm btn-outline-secondary" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}">&larr; Précédent</a>{% endif %}
+  <span class="small text-muted">Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}">Suivant &rarr;</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

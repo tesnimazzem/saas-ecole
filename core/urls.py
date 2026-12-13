@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, dashboards, espaces
+from . import views, dashboards, espaces, planning, eleves
 
 urlpatterns = [
     path('', views.accueil, name='accueil'),
@@ -10,6 +10,18 @@ urlpatterns = [
     path('classes/<int:pk>/modifier/', views.modifier_classe, name='modifier_classe'),
     path('classes/<int:pk>/supprimer/', views.supprimer_classe, name='supprimer_classe'),
 
+    # CRUD élèves
+    path('eleves/', eleves.liste_eleves, name='liste_eleves'),
+    path('eleves/ajouter/', eleves.ajouter_eleve, name='ajouter_eleve'),
+    path('eleves/<int:pk>/modifier/', eleves.modifier_eleve, name='modifier_eleve'),
+    path('eleves/<int:pk>/supprimer/', eleves.supprimer_eleve, name='supprimer_eleve'),
+
+    # Emploi du temps
+    path('emploi-du-temps/', planning.emploi_du_temps, name='emploi_du_temps'),
+    path('emploi-du-temps/ajouter/', planning.ajouter_creneau, name='ajouter_creneau'),
+    path('emploi-du-temps/<int:pk>/modifier/', planning.modifier_creneau, name='modifier_creneau'),
+    path('emploi-du-temps/<int:pk>/supprimer/', planning.supprimer_creneau, name='supprimer_creneau'),
+
     # Business Intelligence
     path('bi/general/', dashboards.dashboard_general, name='dashboard_general'),
     path('bi/financier/', dashboards.dashboard_financier, name='dashboard_financier'),
@@ -17,6 +29,7 @@ urlpatterns = [
     path('bi/absences/', dashboards.dashboard_absences, name='dashboard_absences'),
     path('bi/risques/', dashboards.dashboard_risques, name='dashboard_risques'),
     path('bi/risques/alerte/<int:eleve_id>/', dashboards.envoyer_alerte, name='envoyer_alerte'),
+    path('bi/ressources/', planning.dashboard_ressources, name='dashboard_ressources'),
 
     # Espaces par rôle
     path('parent/', espaces.mes_enfants, name='mes_enfants'),

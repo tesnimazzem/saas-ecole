@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3 class="mb-3">{% if creneau %}Modifier un créneau{% else %}Ajouter un créneau{% endif %}</h3>
+<form method="post" style="max-width:560px">
+  {% csrf_token %}
+  <div class="mb-3"><label class="form-label">Classe</label>
+    <select name="classe" class="form-select" required>
+      {% for c in classes %}<option value="{{ c.id }}" {% if v.classe == c.id|stringformat:'s' %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select></div>
+  <div class="mb-3"><label class="form-label">Matière</label>
+    <select name="matiere" class="form-select" required>
+      {% for m in matieres %}<option value="{{ m.id }}" {% if v.matiere == m.id|stringformat:'s' %}selected{% endif %}>{{ m.nom }}</option>{% endfor %}
+    </select></div>
+  <div class="mb-3"><label class="form-label">Enseignant</label>
+    <select name="enseignant" class="form-select" required>
+      {% for e in enseignants %}<option value="{{ e.id }}" {% if v.enseignant == e.id|stringformat:'s' %}selected{% endif %}>{{ e.get_full_name|default:e.username }} ({{ e.username }})</option>{% endfor %}
+    </select></div>
+  <div class="mb-3"><label class="form-label">Salle</label>
+    <select name="salle" class="form-select">
+      <option value="">— aucune —</option>
+      {% for s in salles %}<option value="{{ s.id }}" {% if v.salle == s.id|stringformat:'s' %}selected{% endif %}>{{ s.nom }}</option>{% endfor %}
+    </select></div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-4"><label class="form-label">Jour</label>
+      <select name="jour" class="form-select">
+        {% for num, nom in jours %}<option value="{{ num }}" {% if v.jour == num|stringformat:'s' %}selected{% endif %}>{{ nom }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label">Début</label>
+      <input type="time" name="debut" class="form-control" value="{{ v.debut }}" required></div>
+    <div class="col-md-4"><label class="form-label">Fin</label>
+      <input type="time" name="fin" class="form-control" value="{{ v.fin }}" required></div>
+  </div>
+  <p class="small text-muted">Le système refuse un créneau si la classe, l'enseignant ou la salle est déjà occupé(e) sur cette plage horaire.</p>
+  <button class="btn btn-primary">Enregistrer</button>
+  <a class="btn btn-link" href="{% url 'emploi_du_temps' %}">Annuler</a>
+</form>
+{% endblock %}

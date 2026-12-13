@@ -1,3 +1,5 @@
+from datetime import date, datetime
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
@@ -178,3 +180,29 @@ class Message(models.Model):
     corps = models.TextField()
     lu = models.BooleanField(default=False)
     date_envoi = models.DateTimeField(auto_now_add=True)
+
+
+class Creneau(models.Model):
+    """Un cours de l'emploi du temps : une classe, une matière, un enseignant, une salle."""
+    JOURS = [(0, 'Lundi'), (1, 'Mardi'), (2, 'Mercredi'), (3, 'Jeudi'),
+             (4, 'Vendredi'), (5, 'Samedi')]
+
+    ecole = models.ForeignKey(Ecole, on_delete=models.CASCADE)
+    classe = models.ForeignKey(Classe, on_delete=models.CASCADE, related_name='creneaux')
+    matiere = models.ForeignKey(Matiere, on_delete=models.CASCADE)
+    enseignant = models.ForeignKey(Utilisateur, on_delete=models.CASCADE,
+                                   related_name='creneaux')
+    salle = models.ForeignKey(Salle, on_delete=models.SET_NULL, null=True, blank=True,
+                              related_name='creneaux')
+    jour = models.PositiveSmallIntegerField(choices=JOURS)
+    heure_debut = models.TimeField()
+    heure_fin = models.TimeField()
+
+    class Meta:
+        ordering = ['jour', 'heure_debut']
+
+    def duree(self):
+        """Durée du cours en heures (nombre décimal)."""
+        d = datetime.combine(date.min, self.heure_debut)
+        f = datetime.combine(date.min, self.heure_fin)
+        return (f - d).total_seconds() / 3600

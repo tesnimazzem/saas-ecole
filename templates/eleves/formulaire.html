@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h3 class="mb-3">{% if eleve %}Modifier l'élève{% else %}Ajouter un élève{% endif %}</h3>
+<form method="post" style="max-width:560px">
+  {% csrf_token %}
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><label class="form-label">Nom *</label><input name="nom" class="form-control" value="{{ v.nom }}" required></div>
+    <div class="col-md-6"><label class="form-label">Prénom *</label><input name="prenom" class="form-control" value="{{ v.prenom }}" required></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><label class="form-label">Date de naissance</label><input type="date" name="date_naissance" class="form-control" value="{{ v.date_naissance }}"></div>
+    <div class="col-md-6"><label class="form-label">Origine (ville)</label><input name="origine" class="form-control" value="{{ v.origine }}"></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-md-6"><label class="form-label">Classe</label>
+      <select name="classe" class="form-select">
+        <option value="">— aucune —</option>
+        {% for c in classes %}<option value="{{ c.id }}" {% if v.classe == c.id|stringformat:'s' %}selected{% endif %}>{{ c }} ({{ c.nb }}/{{ c.capacite }})</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6"><label class="form-label">Statut</label>
+      <select name="statut" class="form-select">
+        {% for code, nom in statuts %}<option value="{{ code }}" {% if v.statut == code %}selected{% endif %}>{{ nom }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div class="row g-3 mb-3 align-items-end">
+    <div class="col-md-6"><label class="form-label">Date d'inscription</label><input type="date" name="date_inscription" class="form-control" value="{{ v.date_inscription }}"></div>
+    <div class="col-md-6"><div class="form-check"><input type="checkbox" class="form-check-input" name="reinscription" id="rein" {% if v.reinscription %}checked{% endif %}><label class="form-check-label" for="rein">Réinscription (ancien élève)</label></div></div>
+  </div>
+  <p class="small text-muted">La classe ne peut pas dépasser sa capacité (effectif actuel / capacité indiqué entre parenthèses).</p>
+  <button class="btn btn-primary">Enregistrer</button>
+  <a class="btn btn-link" href="{% url 'liste_eleves' %}">Annuler</a>
+</form>
+{% endblock %}

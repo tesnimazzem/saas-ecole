@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Emploi du temps{% if titre %} — {{ titre }}{% endif %}</h3>
+  {% if peut_modifier %}
+    <a class="btn btn-primary" href="{% url 'ajouter_creneau' %}{% if classe %}?classe={{ classe.id }}{% endif %}">➕ Ajouter un créneau</a>
+  {% endif %}
+</div>
+
+{% if classes_choix %}
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <select name="classe" class="form-select" onchange="this.form.enseignant.value=''; this.form.submit();">
+      {% for c in classes_choix %}<option value="{{ c.id }}" {% if classe and classe.id == c.id %}selected{% endif %}>Classe : {{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-auto">
+    <select name="enseignant" class="form-select" onchange="this.form.submit();">
+      <option value="">— ou un enseignant —</option>
+      {% for e in enseignants_choix %}<option value="{{ e.id }}" {% if enseignant and enseignant.id == e.id %}selected{% endif %}>{{ e.get_full_name|default:e.username }} ({{ e.username }})</option>{% endfor %}
+    </select>
+  </div>
+</form>
+{% endif %}
+
+{% if enfants_choix and enfants_choix|length > 1 %}
+<form method="get" class="mb-3">
+  <select name="eleve" class="form-select" style="max-width:320px" onchange="this.form.submit();">
+    {% for e in enfants_choix %}<option value="{{ e.id }}" {% if eleve_choisi and eleve_choisi.id == e.id %}selected{% endif %}>{{ e }} ({{ e.classe }})</option>{% endfor %}
+  </select>
+</form>
+{% endif %}
+
+{% if lignes %}
+<p class="text-muted">{{ heures }} h de cours par semaine.</p>
+<div class="table-responsive">
+<table class="table table-bordered bg-white align-middle text-center">
+  <thead class="table-light"><tr><th style="width:120px">Horaire</th>{% for j in jours %}<th>{{ j }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for l in lignes %}
+    <tr>
+      <th class="table-light small">{{ l.horaire }}</th>
+      {% for case in l.cases %}
+        <td class="small" style="min-width:130px">
+          {% for c in case %}
+            <div class="border rounded p-1 mb-1 bg-light">
+              <strong>{{ c.matiere.nom }}</strong><br>
+              {% if vue == 'enseignant' %}{{ c.classe }}{% else %}{{ c.enseignant.get_full_name|default:c.enseignant.username }}{% endif %}
+              {% if c.salle %}<br><span class="text-muted">{{ c.salle.nom }}</span>{% endif %}
+              {% if peut_modifier %}
+                <br><a href="{% url 'modifier_creneau' c.pk %}">Modifier</a> ·
+                <form method="post" action="{% url 'supprimer_creneau' c.pk %}" class="d-inline" onsubmit="return confirm('Supprimer ce créneau ?');">
+                  {% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">Supprimer</button>
+                </form>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </td>
+      {% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}
+<div class="alert alert-info">Aucun cours planifié pour cette sélection.</div>
+{% endif %}
+{% endblock %}

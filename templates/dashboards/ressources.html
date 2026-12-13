@@ -1,0 +1,67 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% block dash_titre %}Enseignants et utilisation des ressources{% endblock %}
+{% block dash_contenu %}
+<div class="row g-3 mb-4">
+  {% include 'dashboards/_kpi.html' with titre='Cours planifiés / semaine' valeur=nb_creneaux couleur='primary' %}
+  {% include 'dashboards/_kpi.html' with titre='Enseignants en surcharge' valeur=nb_surcharge detail='plus de 26 h par semaine' couleur='danger' %}
+  {% include 'dashboards/_kpi.html' with titre='Salles sous-utilisées' valeur=nb_salles_sous detail='occupation inférieure à 30 %' couleur='warning' %}
+  {% include 'dashboards/_kpi.html' with titre="Conflits d'horaires" valeur=nb_conflits couleur='secondary' %}
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h6>Charge horaire des enseignants (h/semaine)</h6><canvas id="gEns"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h6>Taux d'occupation des salles (%)</h6><canvas id="gSalles"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h6>Répartition des heures par matière</h6><canvas id="gMat"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h6>Équilibre de la semaine : heures de cours par jour</h6><canvas id="gJour"></canvas></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h6>Enseignants</h6>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Enseignant</th><th>Charge (h)</th><th>Planifiées (h)</th><th>État</th></tr></thead>
+      <tbody>
+      {% for e in enseignants %}
+        <tr><td>{{ e.nom }}<br><small class="text-muted">{{ e.login }}</small></td><td>{{ e.charge }}</td><td>{{ e.planifiees }}</td>
+            <td><span class="badge text-bg-{{ e.couleur }}">{{ e.etat }}</span></td></tr>
+      {% empty %}<tr><td colspan="4" class="text-muted">Aucun enseignant.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    <p class="small text-muted mb-0">Surcharge au-dessus de {{ sur }} h, sous-charge en dessous de {{ sous }} h par semaine.</p>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h6>Salles</h6>
+    <table class="table table-sm align-middle">
+      <thead><tr><th>Salle</th><th>Heures</th><th>Occupation</th><th>État</th></tr></thead>
+      <tbody>
+      {% for s in salles %}
+        <tr><td>{{ s.nom }}</td><td>{{ s.heures }}</td><td>{{ s.taux }} %</td>
+            <td>{% if s.sous %}<span class="badge text-bg-warning">Sous-utilisée</span>{% else %}<span class="badge text-bg-success">Normale</span>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <h6 class="mt-3">Conflits d'horaires détectés</h6>
+    {% if conflits %}
+      <ul class="small mb-0">{% for c in conflits %}<li>{{ c.0 }} : {{ c.2 }} ({{ c.1 }})</li>{% endfor %}</ul>
+    {% else %}<p class="small text-success mb-0">Aucun conflit : aucun enseignant, salle ou classe n'est affecté à deux cours simultanés.</p>{% endif %}
+  </div></div></div>
+</div>
+{% endblock %}
+
+{% block dash_scripts %}
+<script>
+new Chart(document.getElementById('gEns'), {type:'bar', data:{labels:D.ens_labels, datasets:[
+  {label:'Charge (affectations)', data:D.ens_charge, backgroundColor:BLEU},
+  {label:'Heures planifiées', data:D.ens_plan, backgroundColor:VERT}]}});
+new Chart(document.getElementById('gSalles'), {type:'bar', data:{labels:D.salle_labels, datasets:[
+  {label:'Occupation (%)', data:D.salle_taux, backgroundColor:ORANGE}]}, options:{scales:{y:{min:0,max:100}}, plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('gMat'), {type:'bar', data:{labels:D.mat_labels, datasets:[
+  {label:'Heures par semaine', data:D.mat_heures, backgroundColor:VERT}]}, options:{indexAxis:'y', plugins:{legend:{display:false}}}});
+new Chart(document.getElementById('gJour'), {type:'bar', data:{labels:D.jour_labels, datasets:[
+  {label:'Heures de cours', data:D.jour_heures, backgroundColor:BLEU}]}, options:{plugins:{legend:{display:false}}}});
+</script>
+{% endblock %}

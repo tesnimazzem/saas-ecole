@@ -1,13 +1,14 @@
 import random
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from decimal import Decimal
 
 from django.contrib.auth.hashers import make_password
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from core.models import (Absence, Affectation, AnneeScolaire, Classe, Ecole, Eleve,
-                         Evaluation, Matiere, Message, Note, Paiement, Salle, Utilisateur)
+from core.models import (Absence, Affectation, AnneeScolaire, Classe, Creneau, Ecole,
+                         Eleve, Evaluation, Matiere, Message, Note, Paiement, Salle,
+                         Utilisateur)
 
 MOT_DE_PASSE = 'Demo@2026'
 
@@ -32,6 +33,13 @@ NIVEAUX = [('CP', 900), ('CE1', 950), ('CE2', 1000), ('CM1', 1050), ('CM2', 1100
            ('6ème', 1200)]
 
 MOYENNE_PROFIL = {'bon': 15, 'moyen': 11, 'difficulte': 7}
+
+# Emploi du temps : 7 plages horaires par jour, du lundi au vendredi
+PLAGES = [(time(8, 0), time(9, 0)), (time(9, 0), time(10, 0)), (time(10, 15), time(11, 15)),
+          (time(11, 15), time(12, 15)), (time(13, 30), time(14, 30)),
+          (time(14, 30), time(15, 30)), (time(15, 30), time(16, 30))]
+HEURES_MATIERE = {'Arabe': 3, 'Français': 2, 'Mathématiques': 3, 'Sciences': 2,
+                  'Histoire-Géographie': 1, 'Anglais': 1}
 
 
 def alea_date(debut, fin):
@@ -104,6 +112,8 @@ class Command(BaseCommand):
         # --- Salles
         for i in range(1, 7):
             Salle.objects.create(ecole=ecole, nom=f'Salle {i}', capacite=25)
+        Salle.objects.create(ecole=ecole, nom='Salle informatique', capacite=20)
+        Salle.objects.create(ecole=ecole, nom='Bibliothèque', capacite=30)
 
         # --- Classes + affectations des enseignants
         classes = []
@@ -233,5 +243,47 @@ class Command(BaseCommand):
                 corps='Bonjour, merci de consulter le suivi de votre enfant.',
                 lu=(i % 2 == 0))
 
+        nb_creneaux = self.creer_emploi_du_temps(ecole, classes)
         self.stdout.write(f'  {cfg["nom"]} : {len(eleves)} élèves, {len(notes)} notes, '
-                          f'{len(absences)} absences, {len(paiements)} paiements')
+                          f'{len(absences)} absences, {len(paiements)} paiements, '
+                          f'{nb_creneaux} créneaux')
+
+    def creer_emploi_du_temps(self, ecole, classes):
+        """Génère un emploi du temps sans conflit (aucun aléatoire : données stables)."""
+        salles = list(Salle.objects.filter(ecole=ecole).order_by('id'))
+        salle_info = next(x for x in salles if x.nom == 'Salle informatique')
+        salle_de_classe = {c.id: salles[i] for i, (c, _eff) in enumerate(classes)}
+
+        affectations = list(Affectation.objects.filter(ecole=ecole)
+                            .select_related('matiere', 'classe')
+                            .order_by('enseignant_id', 'classe_id', 'matiere_id'))
+        for a in affectations:                       # heures hebdomadaires réalistes
+            a.heures_par_semaine = HEURES_MATIERE[a.matiere.nom]
+            a.save(update_fields=['heures_par_semaine'])
+
+        pris_classe, pris_ens, pris_salle, matiere_jour = set(), set(), set(), set()
+        creneaux = []
+        for k, a in enumerate(affectations):
+            salle = salle_info if a.matiere.nom == 'Anglais' else salle_de_classe[a.classe_id]
+            ordre = [(j, p) for p in range(len(PLAGES)) for j in range(5)]
+            decalage = (k * 3) % len(ordre)
+            ordre = ordre[decalage:] + ordre[:decalage]
+            places = 0
+            for j, p in ordre:
+                if places >= a.heures_par_semaine:
+                    break
+                if ((a.classe_id, j, p) in pris_classe or (a.enseignant_id, j, p) in pris_ens
+                        or (salle.id, j, p) in pris_salle
+                        or (a.classe_id, a.matiere_id, j) in matiere_jour):
+                    continue
+                pris_classe.add((a.classe_id, j, p))
+                pris_ens.add((a.enseignant_id, j, p))
+                pris_salle.add((salle.id, j, p))
+                matiere_jour.add((a.classe_id, a.matiere_id, j))
+                creneaux.append(Creneau(
+                    ecole=ecole, classe_id=a.classe_id, matiere_id=a.matiere_id,
+                    enseignant_id=a.enseignant_id, salle=salle, jour=j,
+                    heure_debut=PLAGES[p][0], heure_fin=PLAGES[p][1]))
+                places += 1
+        Creneau.objects.bulk_create(creneaux)
+        return len(creneaux)

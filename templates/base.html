@@ -16,6 +16,8 @@
     <div class="d-flex flex-wrap align-items-center gap-2">
       {% if user.role == 'admin' or user.role == 'directeur' %}
         <a class="btn btn-sm btn-outline-light" href="{% url 'liste_classes' %}">Classes</a>
+        <a class="btn btn-sm btn-outline-light" href="{% url 'liste_eleves' %}">Élèves</a>
+        <a class="btn btn-sm btn-outline-light" href="{% url 'emploi_du_temps' %}">Emploi du temps</a>
         <a class="btn btn-sm btn-outline-light" href="{% url 'dashboard_general' %}">Tableaux de bord</a>
         <a class="btn btn-sm btn-outline-light" href="{% url 'liste_paiements' %}">Paiements</a>
       {% elif user.role == 'comptable' %}
@@ -23,10 +25,13 @@
         <a class="btn btn-sm btn-outline-light" href="{% url 'dashboard_financier' %}">Tableau financier</a>
       {% elif user.role == 'enseignant' %}
         <a class="btn btn-sm btn-outline-light" href="{% url 'mes_classes' %}">Mes classes</a>
+        <a class="btn btn-sm btn-outline-light" href="{% url 'emploi_du_temps' %}">Emploi du temps</a>
       {% elif user.role == 'parent' %}
         <a class="btn btn-sm btn-outline-light" href="{% url 'mes_enfants' %}">Mes enfants</a>
+        <a class="btn btn-sm btn-outline-light" href="{% url 'emploi_du_temps' %}">Emploi du temps</a>
       {% elif user.role == 'eleve' %}
         <a class="btn btn-sm btn-outline-light" href="{% url 'mon_espace' %}">Mon espace</a>
+        <a class="btn btn-sm btn-outline-light" href="{% url 'emploi_du_temps' %}">Emploi du temps</a>
       {% elif user.role == 'superadmin' %}
         <a class="btn btn-sm btn-outline-light" href="{% url 'admin:index' %}">Administration</a>
       {% endif %}
